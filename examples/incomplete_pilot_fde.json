@@ -1,0 +1,63 @@
+{
+  "spec_version": "1.0",
+  "title": "Unfinished Support Chatbot Pilot",
+  "engagement": {
+    "engagement_id": "PILOT-001",
+    "client_name": "Demo Retail Co",
+    "executive_sponsor": "",
+    "fde_lead": "",
+    "target_go_live_days": 14,
+    "milestones": [
+      {
+        "day": 14,
+        "deliverable": "Ship chatbot",
+        "owner": "",
+        "exit_criteria": ""
+      }
+    ]
+  },
+  "system_architecture": {
+    "models": [
+      {
+        "provider": "openai",
+        "model_id": "gpt-4o",
+        "role": "primary",
+        "fallback_model_id": null
+      }
+    ],
+    "tools": [
+      {
+        "name": "stripe_issue_refund",
+        "access_mode": "GATED_WRITE",
+        "auth_method": "shared static API key",
+        "owner": "unknown"
+      }
+    ],
+    "data_boundaries": [],
+    "rbac_enabled": false,
+    "rbac_roles": [],
+    "vpc_isolated": false
+  },
+  "governance": {
+    "human_approval_gates": [],
+    "pii_policy": "",
+    "kill_switch_enabled": false,
+    "kill_switch_owner": "",
+    "rollback_plan": "",
+    "rollback_owner": "",
+    "audit_retention_days": 7
+  },
+  "slos": {
+    "p95_latency_ms": 0,
+    "accuracy_floor_pct": 75,
+    "max_monthly_spend_usd": 0,
+    "availability_pct": 95
+  },
+  "roi_kpis": {
+    "baseline_hours_per_month": 0,
+    "target_hours_saved_per_month": 0,
+    "blended_hourly_rate_usd": 0,
+    "implementation_cost_usd": 15000,
+    "target_payback_days": 30
+  }
+}

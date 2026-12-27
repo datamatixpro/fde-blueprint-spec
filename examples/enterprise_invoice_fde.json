@@ -1,0 +1,97 @@
+{
+  "spec_version": "1.0",
+  "title": "Autonomous Accounts Payable & 3-Way Invoice Reconciliation Agent",
+  "engagement": {
+    "engagement_id": "FDE-DMX-2026-014",
+    "client_name": "Meridian Global Manufacturing",
+    "executive_sponsor": "Priya Nair, Chief Financial Officer",
+    "fde_lead": "Darshan Patel, Forward-Deployed Engineering Lead (Datamatix.pro)",
+    "target_go_live_days": 14,
+    "milestones": [
+      {
+        "day": 3,
+        "deliverable": "SAP/NetSuite read-only MCP connectors & PO schema validation in staging",
+        "owner": "FDE Lead + Client ERP Admin",
+        "exit_criteria": "100% of historical PO/GRN/Invoice lookups verified in dry-run"
+      },
+      {
+        "day": 7,
+        "deliverable": "Shadow-mode 3-way matching on 500 live invoices with agent-sla eval gate",
+        "owner": "FDE Lead + AP Manager",
+        "exit_criteria": ">= 97% extraction & match accuracy; p95 latency <= 1800ms"
+      },
+      {
+        "day": 14,
+        "deliverable": "Production cutover with human approval gate > $5,000 & kill-switch drill",
+        "owner": "CFO + FDE Lead + SRE",
+        "exit_criteria": "Readiness score >= 95/100; rollback verified in < 2 minutes"
+      }
+    ]
+  },
+  "system_architecture": {
+    "models": [
+      {
+        "provider": "xai",
+        "model_id": "grok-3",
+        "role": "primary",
+        "fallback_model_id": "grok-3-mini"
+      }
+    ],
+    "tools": [
+      {
+        "name": "erp_list_invoices",
+        "access_mode": "READ_ONLY",
+        "auth_method": "OAuth2 scoped read token",
+        "owner": "ERP Platform Team"
+      },
+      {
+        "name": "erp_match_purchase_order",
+        "access_mode": "READ_ONLY",
+        "auth_method": "OAuth2 scoped read token",
+        "owner": "ERP Platform Team"
+      },
+      {
+        "name": "erp_approve_invoice",
+        "access_mode": "GATED_WRITE",
+        "auth_method": "mTLS + Finance Approver Signed Token",
+        "owner": "Corporate Controller"
+      }
+    ],
+    "data_boundaries": [
+      "Zero Data Retention (ZDR) inference agreement",
+      "Vendor bank account numbers redacted prior to LLM prompt",
+      "Encrypted audit logs stored in client-owned VPC bucket"
+    ],
+    "rbac_enabled": true,
+    "rbac_roles": [
+      "ap_analyst",
+      "finance_controller",
+      "security_auditor"
+    ],
+    "vpc_isolated": true
+  },
+  "governance": {
+    "human_approval_gates": [
+      "erp_approve_invoice"
+    ],
+    "pii_policy": "Deterministic regex + NER masking of bank accounts, tax IDs, and personal emails before inference",
+    "kill_switch_enabled": true,
+    "kill_switch_owner": "VP of Infrastructure Security",
+    "rollback_plan": "Toggle feature flag AP_AGENT_LIVE=false and drain pending queue to legacy SAP inbox within 90 seconds",
+    "rollback_owner": "Principal SRE On-Call",
+    "audit_retention_days": 365
+  },
+  "slos": {
+    "p95_latency_ms": 1800,
+    "accuracy_floor_pct": 97,
+    "max_monthly_spend_usd": 1800,
+    "availability_pct": 99.9
+  },
+  "roi_kpis": {
+    "baseline_hours_per_month": 640,
+    "target_hours_saved_per_month": 480,
+    "blended_hourly_rate_usd": 55,
+    "implementation_cost_usd": 30000,
+    "target_payback_days": 45
+  }
+}
